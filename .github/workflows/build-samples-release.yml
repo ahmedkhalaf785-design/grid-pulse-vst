@@ -1,0 +1,74 @@
+name: Build & Release 1,000 Club Samples
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'SampleForge/**'
+      - 'docs/EVOSOUNDS_MANEUVER_GUIDE.md'
+      - '.github/workflows/build-samples-release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release-samples:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile SampleForge C++20 Engine
+        run: >
+          g++ -O3 -std=c++20 -pthread -Wall -Wextra -Wno-unused-parameter
+          SampleForge/main.cpp -o /tmp/sample_forge
+
+      - name: Synthesize 1,000 Stereo WAV Samples & 30 MIDIs
+        run: |
+          /tmp/sample_forge /tmp/grid-pulse-samples
+          cp docs/EVOSOUNDS_MANEUVER_GUIDE.md "/tmp/grid-pulse-samples/04_MIDI_&_GUIDE/EVOSOUNDS_MANEUVER_GUIDE.md"
+
+      - name: Audit Every WAV & MIDI File
+        run: python3 SampleForge/audit_samples.py /tmp/grid-pulse-samples
+
+      - name: Package & Verify 4 Genre ZIP Archives
+        run: |
+          mkdir -p "${{ github.workspace }}/dist"
+          (
+            cd /tmp/grid-pulse-samples
+            zip -q -r -6 "${{ github.workspace }}/dist/GridPulse-Samples-01-House-334.zip" 01_HOUSE
+            zip -q -r -6 "${{ github.workspace }}/dist/GridPulse-Samples-02-Techno-333.zip" 02_TECHNO
+            zip -q -r -6 "${{ github.workspace }}/dist/GridPulse-Samples-03-Trance-333.zip" 03_TRANCE
+            zip -q -r -6 "${{ github.workspace }}/dist/GridPulse-Samples-04-MIDI-and-Guide.zip" "04_MIDI_&_GUIDE"
+          )
+          ls -lh "${{ github.workspace }}/dist/"
+          for z in "${{ github.workspace }}/dist/"*.zip; do
+            unzip -tq "$z"
+          done
+
+      - name: Publish ZIP Assets to Release samples-v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: samples-v1.0.0
+          name: "GRID PULSE — 1,000 Club Samples (House · Techno · Trance)"
+          make_latest: false
+          body: |
+            ## GRID PULSE — 1,000 Club Samples & EvoSounds-Style Sound Design Pack
+
+            1,000 studio-synthesized **44.1 kHz / 16-bit Stereo WAV** samples + **30 bonus MIDI files**, modeled after the EvoSounds workflow (*Exploration Vol. 2*, *Paradox*, *Deceiver*, *Papi Trance*). Every loop is **2-pass seamless wrap-around**, DC-blocked, **mono below 140 Hz**, peak-limited at `-0.5 dBFS`, and labeled with exact BPM & musical key.
+
+            ### Downloads (Extract All 4 Into One Folder for FL Studio)
+            - **`GridPulse-Samples-01-House-334.zip`** (~115 MB) — 334 Melodic, Deep & Tech House WAVs *(122–126 BPM)*
+            - **`GridPulse-Samples-02-Techno-333.zip`** (~116 MB) — 333 Peak-Time, Driving & Melodic Techno WAVs *(130–136 BPM, incl. 16 rumble kick loops)*
+            - **`GridPulse-Samples-03-Trance-333.zip`** (~110 MB) — 333 Uplifting, Progressive & Eurodance Trance WAVs *(136–142 BPM, incl. accelerating snare buildups & supersaws)*
+            - **`GridPulse-Samples-04-MIDI-and-Guide.zip`** (~28 KB) — 30 key/BPM-labeled MIDI clips, `SAMPLE_CATALOG.csv`, and `EVOSOUNDS_MANEUVER_GUIDE.md`
+
+            ### Exact Breakdown
+            - **Drum Loops:** 210 (70/genre — full kits, tops, shakers/909 hats, perc/industrial, rumble kicks, drop fills)
+            - **Drum One-Shots:** 300 (100/genre — tuned kicks, claps, snares, closed/open hats, rides, crashes, percs)
+            - **Melodic & Bass Loops:** 190 (64 House, 63 Techno, 63 Trance — bass, chords, arps, acid 303, leads)
+            - **Synth One-Shots:** 180 (60/genre — bass shots, plucks, chord/rave stabs, leads & EarCandy)
+            - **FX & Atmospheres:** 120 (40/genre — 4-bar loopable drones, 2-bar uplifters/downlifters, impacts)
+          files: dist/*.zip
