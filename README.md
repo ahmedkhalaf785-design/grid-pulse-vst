@@ -42,7 +42,20 @@ GRID PULSE auto-maps **both** Arturia/User Mode and FL Studio DAW Mode (`Shift +
 - **House (8)**: Classic M1 Organ, Deep Chord Stab, Piano House Lead, Warm Sub Bass, Disco Funk Synth, Soulful Pad Swell, Jackin Organ Bass, Ibiza Sunset Pluck
 - **Tech House (8)**: Rolling Sub Bass, Dirty Donk Bass, Minimal Perc Stab, Dark Warehouse Lead, Vocal-Style Chop, Peak-Time Siren, Rubber Groove Bass, Afterhours Hypno
 
-## Building from Source
+## 1,000 Club Samples Pack (House · Techno · Trance)
+
+Inspired by the EvoSounds workflow (*Exploration Vol. 2*, *Paradox*, *Deceiver*, *Papi Trance*), **`SampleForge/`** generates **1,000 stereo 44.1 kHz / 16-bit WAV samples** (334 House, 333 Techno, 333 Trance) + **30 key/BPM-labeled MIDI files**:
+
+- **Download:** Grab all 4 genre ZIP archives from the **`samples-v1.0.0`** GitHub Release.
+- **Guide:** See [docs/EVOSOUNDS_MANEUVER_GUIDE.md](docs/EVOSOUNDS_MANEUVER_GUIDE.md) for macro recipes, drum-stem layering, and FL Studio Browser import instructions.
+- **Regenerate from source:**
+
+```bash
+g++ -O3 -std=c++20 -pthread SampleForge/main.cpp -o sample_forge
+./sample_forge ./grid-pulse-samples
+```
+
+## Building the VST3 from Source
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGRIDPULSE_BUILD_VERIFIER=ON
